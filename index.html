@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD Browser</title>
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            /* Light Theme */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --accent: #1a73e8;
+            --accent-hover: #1669d6;
+            --border: #dadce0;
+            --shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+            --shadow-hover: 0 1px 3px 0 rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
+            --radius: 12px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme */
+            --bg-primary: #202124;
+            --bg-secondary: #303134;
+            --bg-card: #303134;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --accent: #8ab4f8;
+            --accent-hover: #aecbfa;
+            --border: #5f6368;
+            --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+            --shadow-hover: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* App Header */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .app-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .btn:hover, .btn:focus {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+        }
+
+        [data-theme="dark"] .btn:hover, [data-theme="dark"] .btn:focus {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Search Section */
+        .search-section {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .search-form {
+            display: flex;
+            width: 100%;
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .search-form:focus-within {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-btn {
+            padding: 0.75rem 1.25rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover, .search-btn:focus {
+            background-color: var(--accent-hover);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .card-action {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .card-action:hover, .card-action:focus {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Quick Links */
+        .quick-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+        }
+
+        .quick-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .quick-link:hover, .quick-link:focus {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .quick-link-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        .quick-link-name {
+            font-size: 0.75rem;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        /* Bookmarks & History */
+        .bookmarks-list, .history-list {
+            list-style: none;
+        }
+
+        .bookmark-item, .history-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            margin-bottom: 0.5rem;
+        }
+
+        .bookmark-item:hover, .history-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .bookmark-icon, .history-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .bookmark-details, .history-details {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .bookmark-name, .history-query {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-url, .history-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-actions, .history-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .remove-btn:hover, .remove-btn:focus {
+            color: #d93025;
+            background-color: rgba(217, 48, 37, 0.1);
+        }
+
+        /* Add Form */
+        .add-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .add-input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .add-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .add-btn:hover, .add-btn:focus {
+            background-color: var(--accent-hover);
+        }
+
+        /* PSE Integration */
+        .pse-container {
+            margin-top: 2rem;
+        }
+
+        /* Incognito Indicator */
+        .incognito-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: #333;
+            color: white;
+            font-size: 0.875rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Animation */
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(26, 115, 232, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(26, 115, 232, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(26, 115, 232, 0.3); }
+        }
+
+        .glow-animation {
+            animation: glow 2s ease-in-out;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .app-header {
+                padding: 0.75rem 1.5rem;
+            }
+
+            .main-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .quick-links-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .glow-animation {
+                animation: none;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus styles */
+        button:focus-visible, input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <header class="app-header" role="banner">
+        <div class="https://i.ibb.co.com/RTj3Sxgg/cd1357d5-d61b-4924-8934-dbf1793e70e6-jpg-output.png">
+            <div class="logo" aria-hidden="true">BD</div>
+            <h1 class="app-name">BD Browser</h1>
+            <span class="tech-by"></span>
+        </div>
+        <div class="header-actions">
+            <button class="btn theme-toggle" aria-label="Toggle theme">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,18C8.69,18 6,15.31 6,12C6,8.69 8.69,6 12,6C15.31,6 18,8.69 18,12C18,15.31 15.31,18 12,18M12,4C7.58,4 4,7.58 4,12C4,16.42 7.58,20 12,20C16.42,20 20,16.42 20,12C20,7.58 16.42,20 12,20Z" />
+                </svg>
+            </button>
+            <button class="btn incognito-toggle" aria-label="Toggle incognito mode">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.63 18.83,16.95 16.91,18.5C16.5,17.5 15.82,16.59 14.91,15.85C16.19,15.17 17.18,14.03 17.66,12.65C17.22,12.77 16.76,12.84 16.28,12.84C14.53,12.84 13.04,11.67 12.47,10H12A2,2 0 0,1 10,8V7.5C9.87,7.5 9.74,7.5 9.61,7.5C9.35,7.5 9.1,7.5 8.86,7.54C9.38,6.12 10.56,5.03 12,5C12.34,5 12.67,5.04 13,5.1V5.5C13,6.33 13.67,7 14.5,7H15C15.28,7 15.54,6.95 15.79,6.86C14.73,4.83 13.5,4 12,4M7.5,9C8.33,9 9,9.67 9,10.5C9,11.33 8.33,12 7.5,12C6.67,12 6,11.33 6,10.5C6,9.67 6.67,9 7.5,9Z" />
+                </svg>
+            </button>
+            <button class="btn clear-data" aria-label="Clear browser data">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" role="main">
+        <!-- Incognito Indicator -->
+        <div class="incognito-indicator hidden" id="incognitoIndicator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.63 18.83,16.95 16.91,18.5C16.5,17.5 15.82,16.59 14.91,15.85C16.19,15.17 17.18,14.03 17.66,12.65C17.22,12.77 16.76,12.84 16.28,12.84C14.53,12.84 13.04,11.67 12.47,10H12A2,2 0 0,1 10,8V7.5C9.87,7.5 9.74,7.5 9.61,7.5C9.35,7.5 9.1,7.5 8.86,7.54C9.38,6.12 10.56,5.03 12,5C12.34,5 12.67,5.04 13,5.1V5.5C13,6.33 13.67,7 14.5,7H15C15.28,7 15.54,6.95 15.79,6.86C14.73,4.83 13.5,4 12,4M7.5,9C8.33,9 9,9.67 9,10.5C9,11.33 8.33,12 7.5,12C6.67,12 6,11.33 6,10.5C6,9.67 6.67,9 7.5,9Z" />
+            </svg>
+            <span>Incognito Mode - Your activity isn't being saved</span>
+        </div>
+
+        <!-- Search Section -->
+        <section class="search-section" aria-labelledby="searchHeading">
+            <h2 id="searchHeading" class="sr-only">Search</h2>
+            <div class="search-container">
+                <form class="search-form glow-animation" id="searchForm">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search the web..." aria-label="Search query">
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+            </div>
+            
+            <!-- PSE Integration Placeholder -->
+            <!-- PASTE_PSE_SCRIPT_HERE -->
+            <div class="pse-container">
+                <div class="gcse-search"></div>
+            </div>
+        </section>
+
+        <!-- Quick Links -->
+        <section class="card" aria-labelledby="quickLinksHeading">
+            <div class="card-header">
+                <h2 id="quickLinksHeading" class="card-title">Quick Links</h2>
+                <button class="card-action" id="addQuickLinkBtn">Add Link</button>
+            </div>
+            <div class="quick-links-grid" id="quickLinksGrid">
+                <!-- Quick links will be dynamically inserted here -->
+            </div>
+            <div class="add-form hidden" id="addQuickLinkForm">
+                <input type="text" class="add-input" id="quickLinkName" placeholder="Name (e.g., YouTube)" aria-label="Quick link name">
+                <input type="url" class="add-input" id="quickLinkUrl" placeholder="URL (e.g., https://youtube.com)" aria-label="Quick link URL">
+                <button class="add-btn" id="saveQuickLinkBtn">Save</button>
+            </div>
+        </section>
+
+        <!-- Bookmarks -->
+        <section class="card" aria-labelledby="bookmarksHeading">
+            <div class="card-header">
+                <h2 id="bookmarksHeading" class="card-title">Bookmarks</h2>
+                <button class="card-action" id="addBookmarkBtn">Add Bookmark</button>
+            </div>
+            <ul class="bookmarks-list" id="bookmarksList">
+                <!-- Bookmarks will be dynamically inserted here -->
+            </ul>
+            <div class="add-form hidden" id="addBookmarkForm">
+                <input type="text" class="add-input" id="bookmarkName" placeholder="Name" aria-label="Bookmark name">
+                <input type="url" class="add-input" id="bookmarkUrl" placeholder="URL" aria-label="Bookmark URL">
+                <button class="add-btn" id="saveBookmarkBtn">Save</button>
+            </div>
+        </section>
+
+        <!-- Recent Searches -->
+        <section class="card" aria-labelledby="historyHeading">
+            <div class="card-header">
+                <h2 id="historyHeading" class="card-title">Recent Searches</h2>
+                <button class="card-action" id="clearHistoryBtn">Clear All</button>
+            </div>
+            <ul class="history-list" id="historyList">
+                <!-- History items will be dynamically inserted here -->
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        /* STORAGE */
+        // Storage keys
+        const STORAGE_KEYS = {
+            THEME: 'bd-browser-theme',
+            INCOGNITO: 'bd-browser-incognito',
+            QUICK_LINKS: 'bd-browser-quick-links',
+            BOOKMARKS: 'bd-browser-bookmarks',
+            HISTORY: 'bd-browser-history'
+        };
+
+        // Default quick links
+        const DEFAULT_QUICK_LINKS = [
+            { name: 'YouTube', url: 'https://youtube.com' },
+            { name: 'Facebook', url: 'https://facebook.com' },
+            { name: 'Google', url: 'https://google.com' },
+            { name: 'Twitter', url: 'https://twitter.com' },
+            { name: 'Wikipedia', url: 'https://wikipedia.org' },
+            { name: 'GitHub', url: 'https://github.com' }
+        ];
+
+        // Get data from localStorage
+        function getStorageData(key, defaultValue) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : defaultValue;
+            } catch (error) {
+                console.error(`Error reading from localStorage for key ${key}:`, error);
+                return defaultValue;
+            }
+        }
+
+        // Set data to localStorage
+        function setStorageData(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (error) {
+                console.error(`Error writing to localStorage for key ${key}:`, error);
+            }
+        }
+
+        /* THEME */
+        // Theme management
+        function initTheme() {
+            const savedTheme = getStorageData(STORAGE_KEYS.THEME, 'system');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (savedTheme === 'system' && systemPrefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            setStorageData(STORAGE_KEYS.THEME, newTheme);
+        }
+
+        /* INCOGNITO MODE */
+        function initIncognitoMode() {
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            const indicator = document.getElementById('incognitoIndicator');
+            
+            if (isIncognito) {
+                indicator.classList.remove('hidden');
+            } else {
+                indicator.classList.add('hidden');
+            }
+            
+            return isIncognito;
+        }
+
+        function toggleIncognitoMode() {
+            const currentMode = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            const newMode = !currentMode;
+            const indicator = document.getElementById('incognitoIndicator');
+            
+            setStorageData(STORAGE_KEYS.INCOGNITO, newMode);
+            
+            if (newMode) {
+                indicator.classList.remove('hidden');
+            } else {
+                indicator.classList.add('hidden');
+            }
+            
+            return newMode;
+        }
+
+        /* QUICK LINKS */
+        function initQuickLinks() {
+            let quickLinks = getStorageData(STORAGE_KEYS.QUICK_LINKS, null);
+            
+            // If no quick links in storage, use defaults
+            if (!quickLinks || quickLinks.length === 0) {
+                quickLinks = DEFAULT_QUICK_LINKS;
+                setStorageData(STORAGE_KEYS.QUICK_LINKS, quickLinks);
+            }
+            
+            renderQuickLinks(quickLinks);
+            return quickLinks;
+        }
+
+        function renderQuickLinks(quickLinks) {
+            const grid = document.getElementById('quickLinksGrid');
+            grid.innerHTML = '';
+            
+            if (quickLinks.length === 0) {
+                grid.innerHTML = '<div class="empty-state">No quick links yet. Add some to get started!</div>';
+                return;
+            }
+            
+            quickLinks.forEach((link, index) => {
+                const linkElement = document.createElement('a');
+                linkElement.href = link.url;
+                linkElement.className = 'quick-link';
+                linkElement.target = '_blank';
+                linkElement.rel = 'noopener';
+                linkElement.innerHTML = `
+                    <div class="quick-link-icon">${link.name.charAt(0)}</div>
+                    <span class="quick-link-name">${link.name}</span>
+                `;
+                
+                // Add context menu for removal
+                linkElement.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    if (confirm(`Remove ${link.name} from quick links?`)) {
+                        removeQuickLink(index);
+                    }
+                });
+                
+                grid.appendChild(linkElement);
+            });
+        }
+
+        function addQuickLink(name, url) {
+            if (!name || !url) return false;
+            
+            // Validate URL format
+            try {
+                new URL(url);
+            } catch (e) {
+                alert('Please enter a valid URL (e.g., https://example.com)');
+                return false;
+            }
+            
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) {
+                alert('Cannot add quick links in incognito mode');
+                return false;
+            }
+            
+            const quickLinks = getStorageData(STORAGE_KEYS.QUICK_LINKS, []);
+            quickLinks.push({ name, url });
+            setStorageData(STORAGE_KEYS.QUICK_LINKS, quickLinks);
+            renderQuickLinks(quickLinks);
+            
+            return true;
+        }
+
+        function removeQuickLink(index) {
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) {
+                alert('Cannot remove quick links in incognito mode');
+                return;
+            }
+            
+            const quickLinks = getStorageData(STORAGE_KEYS.QUICK_LINKS, []);
+            quickLinks.splice(index, 1);
+            setStorageData(STORAGE_KEYS.QUICK_LINKS, quickLinks);
+            renderQuickLinks(quickLinks);
+        }
+
+        /* BOOKMARKS */
+        function initBookmarks() {
+            const bookmarks = getStorageData(STORAGE_KEYS.BOOKMARKS, []);
+            renderBookmarks(bookmarks);
+            return bookmarks;
+        }
+
+        function renderBookmarks(bookmarks) {
+            const list = document.getElementById('bookmarksList');
+            list.innerHTML = '';
+            
+            if (bookmarks.length === 0) {
+                list.innerHTML = '<div class="empty-state">No bookmarks yet. Add some to save your favorite sites!</div>';
+                return;
+            }
+            
+            bookmarks.forEach((bookmark, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'bookmark-item';
+                listItem.innerHTML = `
+                    <div class="bookmark-icon">${bookmark.name.charAt(0)}</div>
+                    <div class="bookmark-details">
+                        <div class="bookmark-name">${bookmark.name}</div>
+                        <div class="bookmark-url">${bookmark.url}</div>
+                    </div>
+                    <div class="bookmark-actions">
+                        <button class="remove-btn" data-index="${index}" aria-label="Remove bookmark">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                // Make the bookmark clickable
+                listItem.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'BUTTON') {
+                        window.open(bookmark.url, '_blank');
+                    }
+                });
+                
+                list.appendChild(listItem);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.bookmark-actions .remove-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const index = parseInt(button.getAttribute('data-index'));
+                    removeBookmark(index);
+                });
+            });
+        }
+
+        function addBookmark(name, url) {
+            if (!name || !url) return false;
+            
+            // Validate URL format
+            try {
+                new URL(url);
+            } catch (e) {
+                alert('Please enter a valid URL (e.g., https://example.com)');
+                return false;
+            }
+            
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) {
+                alert('Cannot add bookmarks in incognito mode');
+                return false;
+            }
+            
+            const bookmarks = getStorageData(STORAGE_KEYS.BOOKMARKS, []);
+            bookmarks.push({ name, url });
+            setStorageData(STORAGE_KEYS.BOOKMARKS, bookmarks);
+            renderBookmarks(bookmarks);
+            
+            return true;
+        }
+
+        function removeBookmark(index) {
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) {
+                alert('Cannot remove bookmarks in incognito mode');
+                return;
+            }
+            
+            const bookmarks = getStorageData(STORAGE_KEYS.BOOKMARKS, []);
+            bookmarks.splice(index, 1);
+            setStorageData(STORAGE_KEYS.BOOKMARKS, bookmarks);
+            renderBookmarks(bookmarks);
+        }
+
+        /* HISTORY */
+        function initHistory() {
+            const history = getStorageData(STORAGE_KEYS.HISTORY, []);
+            renderHistory(history);
+            return history;
+        }
+
+        function renderHistory(history) {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            
+            if (history.length === 0) {
+                list.innerHTML = '<div class="empty-state">No recent searches. Start searching to see your history here!</div>';
+                return;
+            }
+            
+            // Show only the last 10 items
+            const recentHistory = history.slice(-10).reverse();
+            
+            recentHistory.forEach((item, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'history-item';
+                listItem.innerHTML = `
+                    <div class="history-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3" />
+                        </svg>
+                    </div>
+                    <div class="history-details">
+                        <div class="history-query">${item.query}</div>
+                        <div class="history-time">${formatTime(item.timestamp)}</div>
+                    </div>
+                    <div class="history-actions">
+                        <button class="remove-btn" data-index="${history.length - 1 - index}" aria-label="Remove from history">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                // Make the history item clickable to search again
+                listItem.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'BUTTON') {
+                        document.getElementById('searchInput').value = item.query;
+                        performSearch(item.query);
+                    }
+                });
+                
+                list.appendChild(listItem);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.history-actions .remove-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const index = parseInt(button.getAttribute('data-index'));
+                    removeHistoryItem(index);
+                });
+            });
+        }
+
+        function addHistoryItem(query) {
+            if (!query) return;
+            
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) return;
+            
+            const history = getStorageData(STORAGE_KEYS.HISTORY, []);
+            history.push({
+                query,
+                timestamp: Date.now()
+            });
+            
+            // Keep only the last 50 items
+            if (history.length > 50) {
+                history.splice(0, history.length - 50);
+            }
+            
+            setStorageData(STORAGE_KEYS.HISTORY, history);
+            renderHistory(history);
+        }
+
+        function removeHistoryItem(index) {
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) {
+                alert('Cannot remove history in incognito mode');
+                return;
+            }
+            
+            const history = getStorageData(STORAGE_KEYS.HISTORY, []);
+            history.splice(index, 1);
+            setStorageData(STORAGE_KEYS.HISTORY, history);
+            renderHistory(history);
+        }
+
+        function clearHistory() {
+            const isIncognito = getStorageData(STORAGE_KEYS.INCOGNITO, false);
+            if (isIncognito) {
+                alert('Cannot clear history in incognito mode');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to clear all search history?')) {
+                setStorageData(STORAGE_KEYS.HISTORY, []);
+                renderHistory([]);
+            }
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHours < 24) return `${diffHours} hr ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        /* SEARCH */
+        /* PSE WIRING */
+        function performSearch(query) {
+            if (!query) return;
+            
+            // Check if PSE is loaded
+            const pseLoaded = typeof google !== 'undefined' && google.search && google.search.cse;
+            
+            if (pseLoaded) {
+                // Use PSE for search
+                const element = document.getElementById('gsc-i-id1') || document.querySelector('.gsc-input');
+                if (element) {
+                    element.value = query;
+                    google.search.cse.element.getElement('standard').execute(query);
+                }
+            } else {
+                // Fallback: open Google in new tab
+                addHistoryItem(query);
+                window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+            }
+        }
+
+        /* CLEAR DATA */
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all browser data? This will remove all quick links, bookmarks, and search history.')) {
+                localStorage.removeItem(STORAGE_KEYS.QUICK_LINKS);
+                localStorage.removeItem(STORAGE_KEYS.BOOKMARKS);
+                localStorage.removeItem(STORAGE_KEYS.HISTORY);
+                
+                // Reload the page to reflect changes
+                location.reload();
+            }
+        }
+
+        /* UI TOGGLES */
+        function toggleAddForm(formId, btnId) {
+            const form = document.getElementById(formId);
+            const btn = document.getElementById(btnId);
+            
+            if (form.classList.contains('hidden')) {
+                form.classList.remove('hidden');
+                btn.textContent = 'Cancel';
+            } else {
+                form.classList.add('hidden');
+                btn.textContent = btnId === 'addQuickLinkBtn' ? 'Add Link' : 'Add Bookmark';
+                
+                // Clear form inputs
+                const inputs = form.querySelectorAll('input');
+                inputs.forEach(input => input.value = '');
+            }
+        }
+
+        /* INITIALIZATION */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme
+            initTheme();
+            
+            // Initialize incognito mode
+            initIncognitoMode();
+            
+            // Initialize data
+            initQuickLinks();
+            initBookmarks();
+            initHistory();
+            
+            // Event listeners for theme toggle
+            document.querySelector('.theme-toggle').addEventListener('click', toggleTheme);
+            
+            // Event listeners for incognito toggle
+            document.querySelector('.incognito-toggle').addEventListener('click', toggleIncognitoMode);
+            
+            // Event listeners for clear data
+            document.querySelector('.clear-data').addEventListener('click', clearAllData);
+            
+            // Event listeners for search
+            document.getElementById('searchForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const query = document.getElementById('searchInput').value.trim();
+                performSearch(query);
+            });
+            
+            // Event listeners for quick links
+            document.getElementById('addQuickLinkBtn').addEventListener('click', () => {
+                toggleAddForm('addQuickLinkForm', 'addQuickLinkBtn');
+            });
+            
+            document.getElementById('saveQuickLinkBtn').addEventListener('click', () => {
+                const name = document.getElementById('quickLinkName').value.trim();
+                const url = document.getElementById('quickLinkUrl').value.trim();
+                
+                if (addQuickLink(name, url)) {
+                    toggleAddForm('addQuickLinkForm', 'addQuickLinkBtn');
+                }
+            });
+            
+            // Event listeners for bookmarks
+            document.getElementById('addBookmarkBtn').addEventListener('click', () => {
+                toggleAddForm('addBookmarkForm', 'addBookmarkBtn');
+            });
+            
+            document.getElementById('saveBookmarkBtn').addEventListener('click', () => {
+                const name = document.getElementById('bookmarkName').value.trim();
+                const url = document.getElementById('bookmarkUrl').value.trim();
+                
+                if (addBookmark(name, url)) {
+                    toggleAddForm('addBookmarkForm', 'addBookmarkBtn');
+                }
+            });
+            
+            // Event listeners for history
+            document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+            
+            // Add Enter key support for forms
+            document.getElementById('addQuickLinkForm').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('saveQuickLinkBtn').click();
+                }
+            });
+            
+            document.getElementById('addBookmarkForm').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('saveBookmarkBtn').click();
+                }
+            });
+            
+            // Focus management for accessibility
+            document.getElementById('searchInput').focus();
+        });
+
+        // Utility function to show/hide elements
+        Element.prototype.toggle = function() {
+            this.classList.toggle('hidden');
+        };
+        
+        // Add hidden class to CSS
+        const style = document.createElement('style');
+        style.textContent = '.hidden { display: none !important; }';
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
